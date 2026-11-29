@@ -82722,9 +82722,9 @@
       "round": 2,
       "total_processed": 1454,
       "index": 599,
-      "runs": 1753,
-      "retries": 0,
-      "step": 3756,
+      "runs": 1754,
+      "retries": 1,
+      "step": 3757,
       "status": "ready",
       "events": [
         {
@@ -114769,6 +114769,15 @@
           "result": "操作完成（沿用原程式判定）",
           "ip": "130.131.223.230",
           "ip_seen_before": false
+        },
+        {
+          "round": 2,
+          "time": "2026-11-29T01:31:45.128786+00:00",
+          "row": 601,
+          "run_id": "46211512650",
+          "result": "duplicate_ip",
+          "ip": "3.42.157.135",
+          "ip_seen_before": true
         }
       ],
       "daily": {
@@ -114857,8 +114866,7 @@
           "run_id": "46126953522"
         }
       ],
-      "total_skipped": 11,
-      "pause_reason": "已到今日停止時間，保留進度等待明日。"
+      "total_skipped": 11
     }
   },
   "daily_schedule": {
