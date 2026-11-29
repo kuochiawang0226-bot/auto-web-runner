@@ -82893,7 +82893,7 @@
       "runs": 205,
       "retries": 1,
       "step": 4208,
-      "status": "ready",
+      "status": "waiting_window",
       "events": [
         {
           "round": 1,
@@ -119103,7 +119103,8 @@
           "run_id": "46221516513"
         }
       ],
-      "total_skipped": 12
+      "total_skipped": 12,
+      "pause_reason": "已到今日停止時間，保留進度等待明日。"
     }
   },
   "daily_schedule": {
