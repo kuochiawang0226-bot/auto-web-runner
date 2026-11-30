@@ -82890,9 +82890,9 @@
       "round": 3,
       "total_processed": 1623,
       "index": 86,
-      "runs": 205,
-      "retries": 1,
-      "step": 4208,
+      "runs": 206,
+      "retries": 2,
+      "step": 4209,
       "status": "ready",
       "events": [
         {
@@ -119006,6 +119006,15 @@
           "result": "duplicate_ip",
           "ip": "3.41.210.135",
           "ip_seen_before": true
+        },
+        {
+          "round": 3,
+          "time": "2026-11-30T01:31:49.066888+00:00",
+          "row": 88,
+          "run_id": "46335309292",
+          "result": "duplicate_ip",
+          "ip": "3.42.157.130",
+          "ip_seen_before": true
         }
       ],
       "daily": {
@@ -119101,8 +119110,7 @@
           "run_id": "46221516513"
         }
       ],
-      "total_skipped": 12,
-      "pause_reason": "已到今日停止時間，保留進度等待明日。"
+      "total_skipped": 12
     }
   },
   "daily_schedule": {
