@@ -227,54 +227,6 @@ def local_now():
     return datetime.now(TAIPEI)
 
 
-def day_plan(batch, clock):
-    day = clock.date().isoformat()
-    if batch.get('daily', {}).get('date') != day:
-        base = clock.replace(hour=0, minute=0, second=0, microsecond=0)
-        batch['daily'] = {
-            'date': day,
-            'start_at': (base + timedelta(hours=8, minutes=30, seconds=int(hashlib.sha256((str(batch.get('fingerprint', '')) + ':' + day).encode()).hexdigest()[:16], 16) % 1800)).isoformat(),
-            'stop_at': (base + timedelta(hours=23, minutes=30)).isoformat(),
-            'started': False, 'submitted': False}
-    return batch['daily']
-
-
-def check_daily_window(batch, clock):
-    plan = batch.get('daily', {})
-
-    if plan.get('date') != clock.date().isoformat() or not plan.get('started'):
-        raise SchedulePause('等待今日排程啟動。')
-
-    earliest = (
-        clock.replace(hour=8, minute=30, second=0, microsecond=0)
-        if plan.get('manual_start')
-        else datetime.fromisoformat(plan['start_at'])
-    )
-    stop_at = datetime.fromisoformat(plan['stop_at'])
-
-    if clock < earliest:
-        raise SchedulePause('尚未到今日開始時間。')
-
-    if clock >= stop_at:
-        raise SchedulePause('已到今日停止時間，保留進度等待明日。')
-
-
-
-def enable_manual_start(batch, clock):
-    """只放寬當日開始時段；不改 index、round、runs、step 或錯誤狀態。"""
-    if batch['status'] not in ('ready', 'waiting_window'):
-        raise RuntimeError('此狀態不可立即續跑：' + batch['status'])
-    plan = day_plan(batch, clock)
-    earliest = clock.replace(hour=8, minute=30, second=0, microsecond=0)
-    if not earliest <= clock < datetime.fromisoformat(plan['stop_at']):
-        raise SchedulePause('立即續跑僅允許台灣時間 08:30 至今日停止時間之間。')
-    plan['manual_start'] = True
-    plan['manual_start_at'] = clock.isoformat()
-    plan['started'] = True
-    batch['status'] = 'ready'
-    batch.pop('pause_reason', None)
-
-
 def advance_round(batch):
     if batch['status'] not in ('complete', 'limit_reached'):
         return False
@@ -448,7 +400,7 @@ def lookup_ip(page):
 
 def apply_row(page, row, check_stop=lambda: None):
     started = time.monotonic()
-    target_seconds = 8 + secrets.randbelow(32001) / 1000
+    target_seconds = 8 + secrets.randbelow(7001) / 1000
 
     row_no, a, b = row
     print(f'第 {row_no} 列：本筆目標提交時間 {target_seconds:.1f} 秒',
@@ -591,10 +543,7 @@ def write_result(batch):
     print('累計跳過：', batch.get('total_skipped', 0), '（已處理筆數包含跳過，不等於成功送出）')
     if batch.get('pause_reason'):
         print('暫停原因：', batch['pause_reason'])
-    if batch.get('daily', {}).get('manual_start'):
-        print('今日由手動立即續跑啟動；晚間停止時間不變，隔日恢復原排程。')
-    if batch.get('daily'):
-        print('今日台灣時間：', batch['daily']['start_at'], '～', batch['daily']['stop_at'])
+    print('執行時段：全天；保留 STOP、每輪上限與總輪數。')
 
 
 def inputs_for(batch_id, batch):
@@ -602,21 +551,8 @@ def inputs_for(batch_id, batch):
             'start_row': str(batch['start']), 'end_row': str(batch['end']),
             'max_retries': str(batch['max_retries']), 'max_runs': str(batch['max_runs']),
             'max_rounds': str(batch['max_rounds']), 'expected_step': str(batch['step']),
-            'expected_date': batch['daily']['date']}
+            'expected_date': ''}
 
-
-def start_day(batch, clock):
-    plan = day_plan(batch, clock)
-    start_at = datetime.fromisoformat(plan['start_at'])
-    stop_at = datetime.fromisoformat(plan['stop_at'])
-
-    if not start_at <= clock < stop_at:
-        return False
-
-    plan['started'] = True
-    if batch['status'] == 'waiting_window':
-        batch['status'] = 'ready'
-    return True
 
 def worker_active(store):
     """查全部未完成工作；檢查工作本身及查詢模式不算網站工作。"""
@@ -651,22 +587,10 @@ def schedule_message(*parts):
 
 
 def show_today_plan(batch_id, batch, clock):
-    # 複本預覽，不寫入進度，避免和執行中的 worker 搶寫 state.json。
-    plan = day_plan(dict(batch), clock)
-    start = datetime.fromisoformat(plan['start_at'])
-    stop = datetime.fromisoformat(plan['stop_at'])
     schedule_message('批次：', batch_id)
     schedule_message('目前台灣時間：', clock.isoformat(timespec='seconds'))
-    schedule_message('今日預定開始：', start.isoformat(timespec='seconds'))
-    schedule_message('今日預定停止：', stop.isoformat(timespec='seconds'))
-    if clock < start:
-        seconds = int((start - clock).total_seconds())
-        schedule_message(f'距離預定開始：{seconds // 60} 分 {seconds % 60} 秒；實際開始仍依工作排隊情況。')
-    elif clock >= stop:
-        schedule_message('已過今日停止時間。')
-    else:
-        schedule_message('目前在今日執行時段內；若尚未啟動，可補跑。')
-    return plan
+    schedule_message('執行時段：全天，無每日開始／停止時間限制。')
+    schedule_message('仍遵守 STOP、批次停止狀態、每輪上限與總輪數。')
 
 
 def watchdog(store, state):
@@ -684,20 +608,11 @@ def watchdog(store, state):
         schedule_message('備援檢查：不自動啟動此狀態：', batch['status'])
         return
     store.check_stop()
-    clock = local_now()
-    stop = clock.replace(hour=23, minute=30, second=0, microsecond=0)
-    daily = batch.get('daily', {})
-    if daily.get('date') == clock.date().isoformat():
-        stop = datetime.fromisoformat(daily['stop_at'])
-    if not clock.replace(hour=8, minute=15, second=0, microsecond=0) <= clock < stop:
-        schedule_message('備援檢查：不在今日啟動時段，保留進度。')
-        return
     if worker_active(store):
         schedule_message('備援檢查：接續工作仍在，不重複啟動。')
         return
-    dispatch_batch = dict(batch, daily={'date': clock.date().isoformat()})
-    inputs = inputs_for(batch_id, dispatch_batch)
-    inputs.update(mode='resume', expected_date=clock.date().isoformat())
+    inputs = inputs_for(batch_id, batch)
+    inputs.update(mode='resume')
     store.dispatch(inputs)
     schedule_message('備援檢查：已要求沿用批次', batch_id, '的原進度續跑。')
 
@@ -801,9 +716,6 @@ def main():
             if os.environ.get('BATCH_ID') != batch_id or int(expected) != batch['step']:
                 print('過期或不同批次的接續工作，略過。')
                 return
-            if os.environ.get('EXPECTED_DATE') != local_now().date().isoformat():
-                print('跨日的舊接續工作，略過；由每日排程喚醒。')
-                return
         rows = read_data(batch['start'], batch['end'])
         fingerprint = hashlib.sha256(json.dumps([TARGET_URL, SHEET_NAME, rows], ensure_ascii=False).encode()).hexdigest()
         if not rows or fingerprint != batch['fingerprint']:
@@ -817,15 +729,6 @@ def main():
         write_result(batch)
         print('手動停止開關生效。')
         return
-    if resuming:
-        clock = local_now()
-        daily = batch.get('daily', {})
-        stop = clock.replace(hour=23, minute=30, second=0, microsecond=0)
-        if daily.get('date') == clock.date().isoformat():
-            stop = datetime.fromisoformat(daily['stop_at'])
-        if not clock.replace(hour=8, minute=15, second=0, microsecond=0) <= clock < stop:
-            print('備援工作抵達時已不在啟動時段，保留進度。')
-            return
     if batch['status'] in ('in_flight', 'operation_uncertain', 'ip_lookup_failed', 'retry_limit'):
         previous_status = batch['status']
         skip_current(batch, rows, '恢復中斷批次，原狀態：' + previous_status)
@@ -842,44 +745,9 @@ def main():
         write_result(batch)
         print('不自動恢復需要人工核對或手動暫停的批次。')
         return
-    clock = local_now()
-    if not continuation or resuming:
-        plan = day_plan(batch, clock)
-        store.save(state)
-        if mode == 'execute_now':
-            try:
-                enable_manual_start(batch, clock)
-            except SchedulePause as exc:
-                batch['pause_reason'] = str(exc)
-                batch['status'] = 'waiting_window'
-                store.save(state)
-                write_result(batch)
-                return
-            store.save(state)
-            print('立即續跑：沿用原進度，今日略過早上開始限制。')
-        if not plan['started']:
-            # 備援 08:15 先準備，等待今日隨機開始時間，並持續檢查 STOP。
-            if resuming:
-                while local_now() < datetime.fromisoformat(plan['start_at']):
-                    try:
-                        store.check_stop()
-                    except StopRequested:
-                        batch['status'] = 'stopped'
-                        store.save(state)
-                        write_result(batch)
-                        return
-                    time.sleep(min(20, max(0.1, (datetime.fromisoformat(plan['start_at']) - local_now()).total_seconds())))
-            if not start_day(batch, local_now()):
-                batch['status'] = 'waiting_window'
-                batch['pause_reason'] = '尚未到今日開始時間，或已到今日停止時間。'
-                store.save(state)
-                write_result(batch)
-                print('已登記每日排程，等待下一個允許的早晨時段。')
-                return
-            store.save(state)
+    print('全天執行模式：沿用原批次進度。')
     def guard():
         store.check_stop()
-        check_daily_window(batch, local_now())
     try:
         guard()
     except SchedulePause as exc:
@@ -904,7 +772,7 @@ def main():
             def operate(row):
                 try:
                     apply_row(page, row, guard)
-                    batch['daily']['submitted'] = True
+                    batch.setdefault('daily', {})['submitted'] = True
                 except StopRequested:
                     raise
                 except Exception:
@@ -921,7 +789,7 @@ def main():
         store.save(state)
     write_result(batch)
     if more:
-        time.sleep(15)
+        time.sleep(3)
         try:
             guard()
         except SchedulePause as exc:
