@@ -2,9 +2,8 @@ name: Daily website test
 run-name: "${{ (github.event_name == 'schedule' || inputs.mode == 'watchdog') && 'watchdog' || ((inputs.mode == 'status' || inputs.mode == 'check_ip') && 'inspect' || 'worker') }} | ${{ inputs.mode || 'schedule' }} | ${{ inputs.batch_id }}"
 on:
   schedule:
-    # 台灣 08:15～23:15，每 30 分鐘檢查一次；實際啟動仍可能延遲。
-    - cron: '15,45 0-14 * * *'
-    - cron: '15 15 * * *'
+    # 全天每 15 分鐘備援檢查；外部 cron-job.org 也請設為每 15 分鐘。
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       mode:
