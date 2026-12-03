@@ -83987,9 +83987,9 @@
       "round": 4,
       "total_processed": 2728,
       "index": 350,
-      "runs": 865,
-      "retries": 0,
-      "step": 6868,
+      "runs": 866,
+      "retries": 1,
+      "step": 6869,
       "status": "ready",
       "events": [
         {
@@ -144050,6 +144050,15 @@
           "result": "skipped_uncertain",
           "ip": "",
           "error": "IP 查詢失敗：Page.goto: net::ERR_TIMED_OUT at https://api.ipify.org/\nCall log:\n  - navigating to \"https://api.ipify.org/\", waiting until \"load\"\n"
+        },
+        {
+          "round": 4,
+          "time": "2026-12-03T12:41:28.295420+00:00",
+          "row": 352,
+          "run_id": "47107928495",
+          "result": "duplicate_ip",
+          "ip": "3.41.210.120",
+          "ip_seen_before": true
         }
       ],
       "daily": {
