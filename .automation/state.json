@@ -83985,11 +83985,11 @@
       "max_rounds": 5,
       "fingerprint": "98591e52b9f805bb0ba507da0d0a849f0f1abcb0d7a00aa419624897c448e237",
       "round": 4,
-      "total_processed": 2727,
-      "index": 349,
-      "runs": 864,
-      "retries": 4,
-      "step": 6867,
+      "total_processed": 2728,
+      "index": 350,
+      "runs": 865,
+      "retries": 0,
+      "step": 6868,
       "status": "ready",
       "events": [
         {
@@ -144041,6 +144041,15 @@
           "result": "duplicate_ip",
           "ip": "20.165.109.5",
           "ip_seen_before": true
+        },
+        {
+          "round": 4,
+          "time": "2026-12-03T12:39:48.846111+00:00",
+          "row": 351,
+          "run_id": "47107720764",
+          "result": "skipped_uncertain",
+          "ip": "",
+          "error": "IP 查詢失敗：Page.goto: net::ERR_TIMED_OUT at https://api.ipify.org/\nCall log:\n  - navigating to \"https://api.ipify.org/\", waiting until \"load\"\n"
         }
       ],
       "daily": {
@@ -144190,9 +144199,16 @@
           "reason": "初次及額外 10 次均為重複 IP，未操作網站。",
           "time": "2026-12-03T10:11:57.242013+00:00",
           "run_id": "47083429213"
+        },
+        {
+          "round": 4,
+          "row": 351,
+          "reason": "IP 查詢失敗：Page.goto: net::ERR_TIMED_OUT at https://api.ipify.org/\nCall log:\n  - navigating to \"https://api.ipify.org/\", waiting until \"load\"\n",
+          "time": "2026-12-03T12:40:18.878296+00:00",
+          "run_id": "47107720764"
         }
       ],
-      "total_skipped": 20
+      "total_skipped": 21
     }
   },
   "daily_schedule": {
