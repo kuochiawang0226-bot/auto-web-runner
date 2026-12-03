@@ -10602,7 +10602,8 @@
     "94.230.208.148",
     "95.128.43.164",
     "95.211.239.220",
-    "98.89.53.239"
+    "98.89.53.239",
+    "52.154.130.217"
   ],
   "batches": {
     "test-001": {
@@ -83801,10 +83802,10 @@
       "round": 4,
       "total_processed": 2539,
       "index": 161,
-      "runs": 417,
-      "retries": 2,
-      "step": 6420,
-      "status": "ready",
+      "runs": 418,
+      "retries": 0,
+      "step": 6421,
+      "status": "in_flight",
       "events": [
         {
           "round": 1,
@@ -139831,6 +139832,15 @@
           "result": "duplicate_ip",
           "ip": "3.41.210.123",
           "ip_seen_before": true
+        },
+        {
+          "round": 4,
+          "time": "2026-12-03T03:57:26.838439+00:00",
+          "row": 163,
+          "run_id": "47031506419",
+          "result": "in_flight",
+          "ip": "52.154.130.217",
+          "ip_seen_before": false
         }
       ],
       "daily": {
