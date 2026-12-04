@@ -7244,6 +7244,7 @@
     "4.151.69.114",
     "4.151.69.115",
     "4.151.69.116",
+    "4.151.69.117",
     "4.151.69.122",
     "4.154.102.193",
     "4.154.117.241",
@@ -10977,7 +10978,7 @@
     "95.128.43.164",
     "95.211.239.220",
     "98.89.53.239",
-    "4.151.69.117"
+    "52.176.140.209"
   ],
   "batches": {
     "test-001": {
@@ -84176,10 +84177,10 @@
       "round": 4,
       "total_processed": 2918,
       "index": 540,
-      "runs": 1388,
+      "runs": 1389,
       "retries": 0,
-      "step": 7391,
-      "status": "ready",
+      "step": 7392,
+      "status": "in_flight",
       "events": [
         {
           "round": 1,
@@ -148950,6 +148951,15 @@
           "ip": "4.151.69.117",
           "ip_seen_before": false,
           "error": "網站操作失敗或結果不確定：Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[role=\\\"listbox\\\"][aria-expanded], [role=combobox], [aria-haspopup=listbox], .el-select, .ant-select, .select2-selection, .v-select, .dropdown-toggle\").first\n"
+        },
+        {
+          "round": 4,
+          "time": "2026-12-04T00:18:11.895678+00:00",
+          "row": 542,
+          "run_id": "47235014158",
+          "result": "in_flight",
+          "ip": "52.176.140.209",
+          "ip_seen_before": false
         }
       ],
       "daily": {
