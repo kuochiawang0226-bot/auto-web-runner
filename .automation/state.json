@@ -11105,7 +11105,8 @@
     "94.230.208.148",
     "95.128.43.164",
     "95.211.239.220",
-    "98.89.53.239"
+    "98.89.53.239",
+    "132.196.22.52"
   ],
   "batches": {
     "test-001": {
@@ -84304,10 +84305,10 @@
       "round": 4,
       "total_processed": 3047,
       "index": 669,
-      "runs": 1730,
+      "runs": 1731,
       "retries": 0,
-      "step": 7733,
-      "status": "ready",
+      "step": 7734,
+      "status": "in_flight",
       "events": [
         {
           "round": 1,
@@ -152156,6 +152157,15 @@
           "result": "skipped_uncertain",
           "ip": "",
           "error": "IP 查詢失敗：IP 查詢服務回應失敗"
+        },
+        {
+          "round": 4,
+          "time": "2026-12-04T07:59:08.741511+00:00",
+          "row": 671,
+          "run_id": "47293538329",
+          "result": "in_flight",
+          "ip": "132.196.22.52",
+          "ip_seen_before": false
         }
       ],
       "daily": {
