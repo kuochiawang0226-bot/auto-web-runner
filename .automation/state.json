@@ -84302,11 +84302,11 @@
       "max_rounds": 5,
       "fingerprint": "98591e52b9f805bb0ba507da0d0a849f0f1abcb0d7a00aa419624897c448e237",
       "round": 4,
-      "total_processed": 3046,
-      "index": 668,
-      "runs": 1729,
-      "retries": 4,
-      "step": 7732,
+      "total_processed": 3047,
+      "index": 669,
+      "runs": 1730,
+      "retries": 0,
+      "step": 7733,
       "status": "ready",
       "events": [
         {
@@ -152147,6 +152147,15 @@
           "result": "duplicate_ip",
           "ip": "3.41.210.116",
           "ip_seen_before": true
+        },
+        {
+          "round": 4,
+          "time": "2026-12-04T07:58:25.547492+00:00",
+          "row": 670,
+          "run_id": "47293401110",
+          "result": "skipped_uncertain",
+          "ip": "",
+          "error": "IP 查詢失敗：IP 查詢服務回應失敗"
         }
       ],
       "daily": {
@@ -152331,9 +152340,16 @@
           "reason": "網站操作失敗或結果不確定：Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[role=\\\"listbox\\\"][aria-expanded], [role=combobox], [aria-haspopup=listbox], .el-select, .ant-select, .select2-selection, .v-select, .dropdown-toggle\").first\n",
           "time": "2026-12-04T00:17:28.361502+00:00",
           "run_id": "47234809919"
+        },
+        {
+          "round": 4,
+          "row": 670,
+          "reason": "IP 查詢失敗：IP 查詢服務回應失敗",
+          "time": "2026-12-04T07:58:25.613124+00:00",
+          "run_id": "47293401110"
         }
       ],
-      "total_skipped": 25
+      "total_skipped": 26
     }
   },
   "daily_schedule": {
