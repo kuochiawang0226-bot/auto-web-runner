@@ -84308,11 +84308,11 @@
       "max_rounds": 5,
       "fingerprint": "98591e52b9f805bb0ba507da0d0a849f0f1abcb0d7a00aa419624897c448e237",
       "round": 4,
-      "total_processed": 3053,
-      "index": 675,
-      "runs": 1743,
-      "retries": 2,
-      "step": 7746,
+      "total_processed": 3054,
+      "index": 676,
+      "runs": 1744,
+      "retries": 0,
+      "step": 7747,
       "status": "ready",
       "events": [
         {
@@ -152279,6 +152279,15 @@
           "result": "duplicate_ip",
           "ip": "172.172.159.134",
           "ip_seen_before": true
+        },
+        {
+          "round": 4,
+          "time": "2026-12-04T08:15:46.949215+00:00",
+          "row": 677,
+          "run_id": "47295806144",
+          "result": "skipped_uncertain",
+          "ip": "",
+          "error": "IP 查詢失敗：IP 查詢服務回應失敗"
         }
       ],
       "daily": {
@@ -152470,9 +152479,16 @@
           "reason": "IP 查詢失敗：IP 查詢服務回應失敗",
           "time": "2026-12-04T07:58:25.613124+00:00",
           "run_id": "47293401110"
+        },
+        {
+          "round": 4,
+          "row": 677,
+          "reason": "IP 查詢失敗：IP 查詢服務回應失敗",
+          "time": "2026-12-04T08:15:47.036862+00:00",
+          "run_id": "47295806144"
         }
       ],
-      "total_skipped": 26
+      "total_skipped": 27
     }
   },
   "daily_schedule": {
