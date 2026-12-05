@@ -84794,9 +84794,9 @@
       "round": 5,
       "total_processed": 3543,
       "index": 396,
-      "runs": 1080,
-      "retries": 0,
-      "step": 9083,
+      "runs": 1081,
+      "retries": 1,
+      "step": 9084,
       "status": "ready",
       "events": [
         {
@@ -164800,6 +164800,15 @@
           "ip": "3.42.157.119",
           "ip_seen_before": true,
           "error": "初次及額外 10 次均為重複 IP，未操作網站。"
+        },
+        {
+          "round": 5,
+          "time": "2026-12-05T11:04:01.040127+00:00",
+          "row": 398,
+          "run_id": "47512418354",
+          "result": "duplicate_ip",
+          "ip": "3.42.157.163",
+          "ip_seen_before": true
         }
       ],
       "daily": {
