@@ -84737,9 +84737,9 @@
       "round": 5,
       "total_processed": 3485,
       "index": 338,
-      "runs": 910,
-      "retries": 0,
-      "step": 8913,
+      "runs": 911,
+      "retries": 1,
+      "step": 8914,
       "status": "ready",
       "events": [
         {
@@ -163212,6 +163212,15 @@
           "result": "skipped_uncertain",
           "ip": "",
           "error": "IP 查詢失敗：IP 查詢服務回應失敗"
+        },
+        {
+          "round": 5,
+          "time": "2026-12-05T07:51:39.057818+00:00",
+          "row": 340,
+          "run_id": "47496093076",
+          "result": "duplicate_ip",
+          "ip": "128.85.44.230",
+          "ip_seen_before": true
         }
       ],
       "daily": {
