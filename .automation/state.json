@@ -85092,11 +85092,11 @@
       "max_rounds": 5,
       "fingerprint": "98591e52b9f805bb0ba507da0d0a849f0f1abcb0d7a00aa419624897c448e237",
       "round": 5,
-      "total_processed": 3849,
-      "index": 702,
-      "runs": 1924,
-      "retries": 10,
-      "step": 9927,
+      "total_processed": 3850,
+      "index": 703,
+      "runs": 1925,
+      "retries": 0,
+      "step": 9928,
       "status": "ready",
       "events": [
         {
@@ -172702,6 +172702,16 @@
           "result": "duplicate_ip",
           "ip": "3.41.210.120",
           "ip_seen_before": true
+        },
+        {
+          "round": 5,
+          "time": "2026-12-06T05:15:42.203486+00:00",
+          "row": 704,
+          "run_id": "47612095388",
+          "result": "skipped_duplicate_ip",
+          "ip": "3.41.210.137",
+          "ip_seen_before": true,
+          "error": "初次及額外 10 次均為重複 IP，未操作網站。"
         }
       ],
       "daily": {
@@ -172977,9 +172987,16 @@
           "reason": "初次及額外 10 次均為重複 IP，未操作網站。",
           "time": "2026-12-06T04:49:05.766352+00:00",
           "run_id": "47609953514"
+        },
+        {
+          "round": 5,
+          "row": 704,
+          "reason": "初次及額外 10 次均為重複 IP，未操作網站。",
+          "time": "2026-12-06T05:15:42.289970+00:00",
+          "run_id": "47612095388"
         }
       ],
-      "total_skipped": 38
+      "total_skipped": 39
     }
   },
   "daily_schedule": {
