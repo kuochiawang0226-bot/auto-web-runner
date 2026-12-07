@@ -173964,9 +173964,9 @@
       "round": 1,
       "total_processed": 252,
       "index": 252,
-      "runs": 662,
-      "retries": 1,
-      "step": 662,
+      "runs": 663,
+      "retries": 2,
+      "step": 663,
       "status": "ready",
       "events": [
         {
@@ -179926,6 +179926,15 @@
           "run_id": "47829716843",
           "result": "duplicate_ip",
           "ip": "3.42.157.136",
+          "ip_seen_before": true
+        },
+        {
+          "round": 1,
+          "time": "2026-12-07T13:24:16.597054+00:00",
+          "row": 254,
+          "run_id": "47829982333",
+          "result": "duplicate_ip",
+          "ip": "3.42.157.110",
           "ip_seen_before": true
         }
       ],
