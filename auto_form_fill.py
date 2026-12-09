@@ -583,9 +583,66 @@ def known_stuck_queue(store, run):
     return True
 
 
+def recover_queued_run(store, run):
+    """回傳 True 僅表示已確認結束；取消受理本身不算完成。"""
+    run_id = str(run['id'])
+    path = '/actions/runs/' + run_id
+    try:
+        fresh = store.request('GET', path)
+        if fresh.get('status') == 'completed':
+            return True
+        if fresh.get('status') != 'queued':
+            return False
+        # 僅處理可辨識的 worker；未知舊工作保守保留。
+        if not fresh.get('display_title', '').startswith('worker |'):
+            schedule_message('未辨識的工作，不自動取消：', run_id)
+            return False
+        # 重跑工作沿用原 created_at，不能拿原日期當本次排隊起點。
+        if fresh.get('run_attempt', 1) != 1:
+            schedule_message('重跑工作需人工檢查排隊時間：', run_id)
+            return False
+        created = datetime.fromisoformat(fresh['created_at'].replace('Z', '+00:00'))
+        if created.tzinfo is None:
+            return False
+        age = (datetime.now(timezone.utc) - created).total_seconds()
+        if age < STUCK_QUEUE_MIN_SECONDS:
+            return False
+        schedule_message('工作排隊超過 30 分鐘，開始取消檢查：', run_id)
+        for action in ('cancel', 'force-cancel'):
+            store.check_stop()
+            fresh = store.request('GET', path)
+            if fresh.get('status') == 'completed':
+                return True
+            if fresh.get('status') != 'queued':
+                schedule_message('狀態已改變，不再取消：', run_id, fresh.get('status'))
+                return False
+            try:
+                store.request('POST', path + '/' + action)
+                schedule_message('已送出取消要求：', run_id, action)
+            except urllib.error.HTTPError as exc:
+                schedule_message('取消 API 回應：', run_id, action, 'HTTP', exc.code)
+                if exc.code not in (409, 500, 502, 503, 504):
+                    return False
+            # API 受理後等 5 秒再次確認；未確認結束不補開。
+            time.sleep(5)
+            fresh = store.request('GET', path)
+            if fresh.get('status') == 'completed':
+                schedule_message('已確認工作結束，可檢查接續：', run_id)
+                return True
+            if fresh.get('status') != 'queued':
+                return False
+        schedule_message('仍無法解除排隊，暫不補開；需人工／GitHub 協助：', run_id)
+    except StopRequested:
+        raise
+    except Exception as exc:
+        schedule_message('排隊恢復檢查失敗，保留阻擋：', run_id, type(exc).__name__)
+    return False
+
+
 def worker_active(store):
-    """查全部未完成工作；檢查工作本身及查詢模式不算網站工作。"""
-    for status in ('queued', 'in_progress', 'waiting', 'pending', 'requested'):
+    """先收集再取消，避免取消改變分頁而漏查其他工作。"""
+    candidates = {}
+    for status in ('in_progress', 'waiting', 'pending', 'requested', 'queued'):
         page = 1
         while True:
             query = urllib.parse.urlencode({'status': status, 'per_page': 100, 'page': page})
@@ -594,17 +651,30 @@ def worker_active(store):
             for run in runs:
                 if str(run['id']) == os.environ.get('GITHUB_RUN_ID'):
                     continue
-                title = run.get('display_title', '')
-                if title.startswith(('watchdog |', 'inspect |')):
+                if run.get('display_title', '').startswith(('watchdog |', 'inspect |')):
                     continue
-                if known_stuck_queue(store, run):
-                    continue
-                # 不認識的舊工作也視為忙碌，避免和舊版同時操作。
-                print('已有執行或排隊工作：', run['id'], run['status'])
-                return True
+                candidates[str(run['id'])] = run
             if len(runs) < 100:
                 break
             page += 1
+    # 有執行中或其他等待狀態時，不處理後方正常排隊工作。
+    for run in candidates.values():
+        if run['status'] != 'queued':
+            schedule_message('已有執行或等待工作：', run['id'], run['status'])
+            return True
+    # 每次檢查最多處理 3 筆，避免大量異常造成 watchdog 超時。
+    handled = 0
+    for run in candidates.values():
+        if known_stuck_queue(store, run):
+            continue
+        if handled >= 3:
+            schedule_message('本次排隊檢查已達上限，下次繼續。')
+            return True
+        handled += 1
+        if recover_queued_run(store, run):
+            continue
+        schedule_message('接續工作尚未結束，不重複啟動：', run['id'])
+        return True
     return False
 
 
@@ -642,6 +712,18 @@ def watchdog(store, state):
     if worker_active(store):
         schedule_message('備援檢查：接續工作仍在，不重複啟動。')
         return
+    # 取消檢查期間進度或 STOP 可能改變，接續前重新讀取。
+    state = store.load()
+    active = state.get('daily_schedule', {})
+    if not active.get('enabled') or active.get('batch_id') != batch_id:
+        schedule_message('排程已停用或切換批次，本次不接續。')
+        return
+    batch = state['batches'][batch_id]
+    if batch['status'] not in ('ready', 'waiting_window', 'complete', 'limit_reached',
+                              'in_flight', 'operation_uncertain', 'ip_lookup_failed', 'retry_limit'):
+        schedule_message('批次狀態已改變，不接續：', batch['status'])
+        return
+    store.check_stop()
     inputs = inputs_for(batch_id, batch)
     inputs.update(mode='resume')
     store.dispatch(inputs)
