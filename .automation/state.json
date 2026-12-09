@@ -174415,9 +174415,9 @@
       "round": 1,
       "total_processed": 705,
       "index": 705,
-      "runs": 1766,
-      "retries": 0,
-      "step": 1766,
+      "runs": 1767,
+      "retries": 1,
+      "step": 1767,
       "status": "ready",
       "events": [
         {
@@ -190315,6 +190315,15 @@
           "result": "操作完成（沿用原程式判定）",
           "ip": "130.131.119.173",
           "ip_seen_before": false
+        },
+        {
+          "round": 1,
+          "time": "2026-12-09T07:31:27.875432+00:00",
+          "row": 707,
+          "run_id": "48252460905",
+          "result": "duplicate_ip",
+          "ip": "3.42.157.142",
+          "ip_seen_before": true
         }
       ],
       "daily": {
