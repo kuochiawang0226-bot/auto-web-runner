@@ -554,6 +554,35 @@ def inputs_for(batch_id, batch):
             'expected_date': ''}
 
 
+# 僅針對人工確認取消失敗的工作；不要加入正常排隊工作。
+KNOWN_STUCK_RUN_IDS = frozenset({'47899785007'})
+STUCK_QUEUE_MIN_SECONDS = 30 * 60
+
+
+def known_stuck_queue(store, run):
+    """只略過指定且長時間 queued 的紀錄；查詢失敗則保守阻擋。"""
+    run_id = str(run['id'])
+    if run_id not in KNOWN_STUCK_RUN_IDS or run.get('status') != 'queued':
+        return False
+    try:
+        fresh = store.request('GET', '/actions/runs/' + run_id)
+        if fresh.get('status') != 'queued':
+            return False
+        created = datetime.fromisoformat(fresh['created_at'].replace('Z', '+00:00'))
+        if created.tzinfo is None:
+            return False
+        age = (datetime.now(timezone.utc) - created).total_seconds()
+        if age < STUCK_QUEUE_MIN_SECONDS:
+            return False
+    except Exception as exc:
+        schedule_message('異常排隊複查失敗，保留阻擋：', run_id, type(exc).__name__)
+        return False
+    schedule_message('略過已人工確認的異常排隊紀錄：', run_id,
+                     '已排隊約', round(age / 3600, 1), '小時。')
+    schedule_message('仍保留單工限制；若新工作也卡在排隊，需 GitHub Support 清除平台阻塞。')
+    return True
+
+
 def worker_active(store):
     """查全部未完成工作；檢查工作本身及查詢模式不算網站工作。"""
     for status in ('queued', 'in_progress', 'waiting', 'pending', 'requested'):
@@ -567,6 +596,8 @@ def worker_active(store):
                     continue
                 title = run.get('display_title', '')
                 if title.startswith(('watchdog |', 'inspect |')):
+                    continue
+                if known_stuck_queue(store, run):
                     continue
                 # 不認識的舊工作也視為忙碌，避免和舊版同時操作。
                 print('已有執行或排隊工作：', run['id'], run['status'])
