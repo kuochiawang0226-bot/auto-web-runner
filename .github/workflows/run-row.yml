@@ -136,7 +136,10 @@ jobs:
         if: github.event_name != 'schedule' && inputs.mode != 'watchdog' && inputs.mode != 'status'
         timeout-minutes: 10
         run: |
+          echo 'Acquire::Languages "none";' | sudo tee /etc/apt/apt.conf.d/99-no-translations >/dev/null
+          sudo find /var/lib/apt/lists -type f -name '*Translation-*' -delete
           python -m playwright install --with-deps chromium
+
       - name: Run one attempt
         env:
           GH_TOKEN: ${{ github.token }}
@@ -154,6 +157,7 @@ jobs:
           EXPECTED_DATE: ${{ inputs.expected_date }}
           EXPECTED_STEP: ${{ inputs.expected_step }}
         run: python -u auto_form_fill.py
+
       - name: Save result and error screenshots
         if: always()
         uses: actions/upload-artifact@v4
