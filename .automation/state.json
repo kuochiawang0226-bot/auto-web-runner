@@ -175297,12 +175297,12 @@
       "max_rounds": 5,
       "fingerprint": "98591e52b9f805bb0ba507da0d0a849f0f1abcb0d7a00aa419624897c448e237",
       "round": 1,
-      "total_processed": 1592,
-      "index": 1592,
+      "total_processed": 1593,
+      "index": 1593,
       "runs": 3980,
       "retries": 0,
       "step": 3980,
-      "status": "in_flight",
+      "status": "ready",
       "events": [
         {
           "round": 1,
@@ -211126,9 +211126,10 @@
           "time": "2026-12-11T09:31:03.665408+00:00",
           "row": 1594,
           "run_id": "48754713349",
-          "result": "in_flight",
+          "result": "skipped_uncertain",
           "ip": "48.217.176.48",
-          "ip_seen_before": false
+          "ip_seen_before": false,
+          "error": "網站操作失敗或結果不確定：Page.wait_for_load_state: Timeout 60000ms exceeded."
         }
       ],
       "daily": {
@@ -211190,9 +211191,16 @@
           "reason": "網站操作失敗或結果不確定：Page.wait_for_load_state: Timeout 60000ms exceeded.",
           "time": "2026-12-11T09:29:34.440367+00:00",
           "run_id": "48754287593"
+        },
+        {
+          "round": 1,
+          "row": 1594,
+          "reason": "網站操作失敗或結果不確定：Page.wait_for_load_state: Timeout 60000ms exceeded.",
+          "time": "2026-12-11T09:32:09.752866+00:00",
+          "run_id": "48754713349"
         }
       ],
-      "total_skipped": 8
+      "total_skipped": 9
     }
   },
   "daily_schedule": {
