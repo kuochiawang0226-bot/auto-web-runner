@@ -175300,11 +175300,11 @@
       "max_rounds": 5,
       "fingerprint": "98591e52b9f805bb0ba507da0d0a849f0f1abcb0d7a00aa419624897c448e237",
       "round": 1,
-      "total_processed": 1596,
-      "index": 1596,
-      "runs": 3995,
-      "retries": 5,
-      "step": 3995,
+      "total_processed": 1597,
+      "index": 1597,
+      "runs": 3996,
+      "retries": 0,
+      "step": 3996,
       "status": "ready",
       "events": [
         {
@@ -211271,6 +211271,15 @@
           "result": "duplicate_ip",
           "ip": "98.89.53.239",
           "ip_seen_before": true
+        },
+        {
+          "round": 1,
+          "time": "2026-12-11T09:52:22.377542+00:00",
+          "row": 1598,
+          "run_id": "48758040045",
+          "result": "skipped_uncertain",
+          "ip": "",
+          "error": "IP 查詢失敗：IP 查詢服務回應失敗"
         }
       ],
       "daily": {
@@ -211360,9 +211369,16 @@
           "reason": "網站操作失敗或結果不確定：Page.wait_for_load_state: Timeout 60000ms exceeded.",
           "time": "2026-12-11T09:45:25.848252+00:00",
           "run_id": "48756821573"
+        },
+        {
+          "round": 1,
+          "row": 1598,
+          "reason": "IP 查詢失敗：IP 查詢服務回應失敗",
+          "time": "2026-12-11T09:52:22.437016+00:00",
+          "run_id": "48758040045"
         }
       ],
-      "total_skipped": 12
+      "total_skipped": 13
     }
   },
   "daily_schedule": {
