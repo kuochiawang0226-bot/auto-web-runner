@@ -175573,9 +175573,9 @@
       "round": 2,
       "total_processed": 1870,
       "index": 46,
-      "runs": 112,
-      "retries": 0,
-      "step": 4637,
+      "runs": 113,
+      "retries": 1,
+      "step": 4638,
       "status": "ready",
       "events": [
         {
@@ -217321,6 +217321,15 @@
           "result": "skipped_uncertain",
           "ip": "",
           "error": "IP 查詢失敗：IP 查詢服務回應失敗"
+        },
+        {
+          "round": 2,
+          "time": "2026-12-11T22:07:23.312882+00:00",
+          "row": 48,
+          "run_id": "48885716200",
+          "result": "duplicate_ip",
+          "ip": "3.42.157.138",
+          "ip_seen_before": true
         }
       ],
       "daily": {
