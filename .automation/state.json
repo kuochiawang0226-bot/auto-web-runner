@@ -175302,9 +175302,9 @@
       "round": 1,
       "total_processed": 1597,
       "index": 1597,
-      "runs": 3996,
-      "retries": 0,
-      "step": 3996,
+      "runs": 3997,
+      "retries": 1,
+      "step": 3997,
       "status": "ready",
       "events": [
         {
@@ -211280,6 +211280,15 @@
           "result": "skipped_uncertain",
           "ip": "",
           "error": "IP 查詢失敗：IP 查詢服務回應失敗"
+        },
+        {
+          "round": 1,
+          "time": "2026-12-11T09:53:33.126192+00:00",
+          "row": 1599,
+          "run_id": "48758223156",
+          "result": "duplicate_ip",
+          "ip": "3.42.157.120",
+          "ip_seen_before": true
         }
       ],
       "daily": {
