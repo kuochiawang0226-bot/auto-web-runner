@@ -15748,7 +15748,8 @@
     "94.230.208.148",
     "95.128.43.164",
     "95.211.239.220",
-    "98.89.53.239"
+    "98.89.53.239",
+    "134.138.43.37"
   ],
   "batches": {
     "test-001": {
@@ -177536,10 +177537,10 @@
       "round": 3,
       "total_processed": 3840,
       "index": 192,
-      "runs": 524,
+      "runs": 525,
       "retries": 0,
-      "step": 9218,
-      "status": "ready",
+      "step": 9219,
+      "status": "in_flight",
       "events": [
         {
           "round": 1,
@@ -260517,6 +260518,15 @@
           "ip": "",
           "result": "skipped_uncertain",
           "error": "恢復中斷批次，原狀態：in_flight"
+        },
+        {
+          "round": 3,
+          "time": "2026-12-15T11:46:18.704438+00:00",
+          "row": 194,
+          "run_id": "49532500125",
+          "result": "in_flight",
+          "ip": "134.138.43.37",
+          "ip_seen_before": false
         }
       ],
       "daily": {
