@@ -365860,9 +365860,9 @@
       "round": 1,
       "total_processed": 8,
       "index": 8,
-      "runs": 12,
-      "retries": 1,
-      "step": 12,
+      "runs": 13,
+      "retries": 2,
+      "step": 13,
       "status": "ready",
       "events": [
         {
@@ -365971,6 +365971,15 @@
           "run_id": "52198398033",
           "result": "duplicate_ip",
           "ip": "52.250.243.99",
+          "ip_seen_before": true
+        },
+        {
+          "round": 1,
+          "time": "2026-12-28T00:57:12.181780+00:00",
+          "row": 10,
+          "run_id": "52198510764",
+          "result": "duplicate_ip",
+          "ip": "3.42.157.26",
           "ip_seen_before": true
         }
       ],
